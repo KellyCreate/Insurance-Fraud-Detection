@@ -1,12 +1,15 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
+import matplotlib.pyplot as plt
 import sys
+from src.model_performance_visualization import display_model_performance
+
 sys.path.append("../")
 
-from utils import (base_policy_categories, year_categories, month_categories, week_of_month_categories, day_of_week_categories, accident_area_categories,
+from src.utils import (base_policy_categories, year_categories, month_categories, week_of_month_categories, day_of_week_categories, accident_area_categories,
 at_fault_categories, yes_no_categories, vehicle_make_categories, vehicle_category_categories, age_of_vehicle_categories, deductible_categories,
-driver_rating_categories, sex_categories, marital_status_categories, agent_type_categories, address_change_claim_categories, policy_type_categories) 
+driver_rating_categories, sex_categories, marital_status_categories, agent_type_categories, address_change_claim_categories, policy_type_categories, process_and_predict) 
 
 st.set_page_config(
     page_title="FraudShield AI 🚗🛡️",
@@ -172,18 +175,66 @@ with tab1:
         st.subheader("Collected Claim Information")
         st.dataframe(input_data)
         
-        # Placeholder for model prediction (replace with your actual model)
-        fraud_probability = np.random.uniform(0, 1)  # Replace with actual model prediction
-        
-        if fraud_probability > 0.7:
-            st.error(f"🚨 High Fraud Risk Detected! (Probability: {fraud_probability:.2%})")
-            st.write("This claim has been flagged for manual review.")
-        elif fraud_probability > 0.4:
-            st.warning(f"⚠️ Moderate Fraud Risk Detected (Probability: {fraud_probability:.2%})")
-            st.write("This claim may require additional verification.")
+        # Process and make prediction
+        result = process_and_predict(input_data)
+        st.write(result)
+
+        if result['success']:
+            # Display prediction results
+            st.subheader("Prediction Results")
+            
+            col1, col2, col3 = st.columns(3)
+            with col1:
+                st.metric("Fraud Probability", f"{result['probability']:.2%}")
+            with col2:
+                st.metric("Optimal Threshold", f"{result['threshold']:.3f}")
+            with col3:
+                status = "FRAUD" if result['prediction'] == 1 else "LEGITIMATE"
+                color = "red" if result['prediction'] == 1 else "green"
+                st.metric("Prediction", status)
+            
+            # Display probability gauge
+            fig, ax = plt.subplots(figsize=(8, 2))
+            ax.barh([0], [1], color='lightgray', alpha=0.3)
+            ax.barh([0], [result['probability']], color=color)
+            ax.axvline(x=result['threshold'], color='black', linestyle='--', linewidth=2)
+            ax.set_xlim(0, 1)
+            ax.set_yticks([])
+            ax.set_title("Fraud Probability Score")
+            ax.text(result['threshold']+0.01, 0.2, f'Threshold: {result["threshold"]:.3f}', 
+                    verticalalignment='center')
+            st.pyplot(fig)
+            
+            # Display risk level
+            if result['probability'] < result['threshold'] - 0.1:
+                st.success("LOW RISK: This claim is unlikely to be fraudulent")
+            elif result['probability'] < result['threshold']:
+                st.warning("MODERATE RISK: This claim requires additional review")
+            else:
+                st.error("HIGH RISK: This claim is likely fraudulent")
+            
+            # Display top influencing factors if available
+            if result['top_features']:
+                st.subheader("Top Influencing Factors")
+                factors_df = pd.DataFrame(
+                    result['top_features'], 
+                    columns=['Feature', 'Importance']
+                )
+                st.dataframe(factors_df)
+            
         else:
-            st.success(f"✅ Low Fraud Risk (Probability: {fraud_probability:.2%})")
-            st.write("This claim appears to be legitimate.")
+            st.error(f"Error making prediction: {result['error']}")
+        
+
+        # if fraud_probability > 0.7:
+        #     st.error(f"🚨 High Fraud Risk Detected! (Probability: {fraud_probability:.2%})")
+        #     st.write("This claim has been flagged for manual review.")
+        # elif fraud_probability > 0.4:
+        #     st.warning(f"⚠️ Moderate Fraud Risk Detected (Probability: {fraud_probability:.2%})")
+        #     st.write("This claim may require additional verification.")
+        # else:
+        #     st.success(f"✅ Low Fraud Risk (Probability: {fraud_probability:.2%})")
+        #     st.write("This claim appears to be legitimate.")
 
 # ---------------------------
 # TAB 2 - MODEL PERFORMANCE
@@ -192,20 +243,24 @@ with tab2:
     st.header("Model Performance")
     st.write("Below are performance metrics for the fraud detection model:")
 
-    # Placeholder metrics
-    col1, col2, col3 = st.columns(3)
-    with col1:
-        st.metric("Accuracy", "0.91")
-    with col2:
-        st.metric("Precision", "0.87")
-    with col3:
-        st.metric("Recall", "0.82")
-
-    st.subheader("Confusion Matrix")
-    #st.image("placeholder_confusion_matrix.png")  # Replace with matplotlib/seaborn plot
-
-    st.subheader("ROC Curve")
-    #st.image("placeholder_roc_curve.png")  # Replace with ROC curve plot
+    display_model_performance()
 
 
-    
+
+
+    # # Placeholder metrics
+    # col1, col2, col3 = st.columns(3)
+    # with col1:
+    #     st.metric("Accuracy", "0.91")
+    # with col2:
+    #     st.metric("Precision", "0.87")
+    # with col3:
+    #     st.metric("Recall", "0.82")
+
+    # st.subheader("Confusion Matrix")
+    # #st.image("placeholder_confusion_matrix.png")  # Replace with matplotlib/seaborn plot
+
+    # st.subheader("ROC Curve")
+    # #st.image("placeholder_roc_curve.png")  # Replace with ROC curve plot
+
+
