@@ -177,7 +177,6 @@ with tab1:
         
         # Process and make prediction
         result = process_and_predict(input_data)
-        st.write(result)
 
         if result['success']:
             # Display prediction results
@@ -187,9 +186,9 @@ with tab1:
             with col1:
                 st.metric("Fraud Probability", f"{result['probability']:.2%}")
             with col2:
-                st.metric("Optimal Threshold", f"{result['threshold']:.3f}")
+                st.metric("Optimal Threshold", f"{result['threshold']:.2%}")
             with col3:
-                status = "FRAUD" if result['prediction'] == 1 else "LEGITIMATE"
+                status = "🚨 FRAUD" if result['prediction'] == 1 else "✅ LEGITIMATE"
                 color = "red" if result['prediction'] == 1 else "green"
                 st.metric("Prediction", status)
             
@@ -226,16 +225,6 @@ with tab1:
             st.error(f"Error making prediction: {result['error']}")
         
 
-        # if fraud_probability > 0.7:
-        #     st.error(f"🚨 High Fraud Risk Detected! (Probability: {fraud_probability:.2%})")
-        #     st.write("This claim has been flagged for manual review.")
-        # elif fraud_probability > 0.4:
-        #     st.warning(f"⚠️ Moderate Fraud Risk Detected (Probability: {fraud_probability:.2%})")
-        #     st.write("This claim may require additional verification.")
-        # else:
-        #     st.success(f"✅ Low Fraud Risk (Probability: {fraud_probability:.2%})")
-        #     st.write("This claim appears to be legitimate.")
-
 # ---------------------------
 # TAB 2 - MODEL PERFORMANCE
 # ---------------------------
@@ -244,23 +233,4 @@ with tab2:
     st.write("Below are performance metrics for the fraud detection model:")
 
     display_model_performance()
-
-
-
-
-    # # Placeholder metrics
-    # col1, col2, col3 = st.columns(3)
-    # with col1:
-    #     st.metric("Accuracy", "0.91")
-    # with col2:
-    #     st.metric("Precision", "0.87")
-    # with col3:
-    #     st.metric("Recall", "0.82")
-
-    # st.subheader("Confusion Matrix")
-    # #st.image("placeholder_confusion_matrix.png")  # Replace with matplotlib/seaborn plot
-
-    # st.subheader("ROC Curve")
-    # #st.image("placeholder_roc_curve.png")  # Replace with ROC curve plot
-
 

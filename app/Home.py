@@ -41,12 +41,5 @@ st.write("""
 - SHAP & LIME to explain why a claim is flagged   
 - Build user trust & compliance-friendly outputs  
 
-🚧 **Phase 4: Smart Underwriting Assistant**  
-- Hybrid rules + ML to recommend premiums  
-- Risk tiers & claim history profiling  
-
-🚧 **Phase 5: Interactive Dashboards**  
-- Visual fraud trends, claim segmentation  
-- Executive insights for underwriters
 """)
 st.info("Stay tuned! These features will be integrated as the project evolves.")

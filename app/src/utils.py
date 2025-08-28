@@ -314,8 +314,6 @@ def process_and_predict(input_data):
         )
 
         processed_data = engineer_fraud_features(processed_data)
-        st.write("kelly2")
-        st.dataframe(processed_data)
         
         # Make prediction using the model pipeline
         # The pipeline will handle all preprocessing (encoding, scaling, etc.)
@@ -325,14 +323,39 @@ def process_and_predict(input_data):
         # Get feature importance if available (for XGBoost models)
         try:
             feature_importances = model.named_steps['model'].feature_importances_
-            feature_names = processed_data.columns
+             
+            # Get the preprocessing step to extract feature names after encoding
+            preprocessor = model.named_steps["preprocessing"]
+
+            # Get feature names after all preprocessing transformations
+            # This handles one-hot encoding and any other transformations
+
+            feature_names = preprocessor.get_feature_names_out()
+
+            # Check if we have feature selection in the pipeline
+            if 'feature_selection' in model.named_steps:
+                selector = model.named_steps['feature_selection']
+                # Get which features were selected
+                selected_mask = selector.get_support()
+                # Filter feature names to only include selected features
+                feature_names = feature_names[selected_mask]
+
+            # Now verify that lengths match
+            if len(feature_importances) != len(feature_names):
+                raise ValueError(
+                    f"Feature name length ({len(feature_names)}) doesn't match "
+                    f"importance array length ({len(feature_importances)})"
+                )
+            
             # Get top 5 most important features
             top_features_idx = np.argsort(feature_importances)[-5:][::-1]
             top_features = [
                 (feature_names[i], feature_importances[i]) 
                 for i in top_features_idx
             ]
-        except:
+
+        except Exception as e:
+            print(e)
             top_features = []
         
         return {
