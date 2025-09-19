@@ -10,3 +10,10 @@ venv/
 
 # Mac system files
 .DS_Store
+
+# Model artifacts
+*.pkl
+
+# CatBoost logs
+notebooks/catboost_info/
+
